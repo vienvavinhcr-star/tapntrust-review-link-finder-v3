@@ -1,0 +1,22 @@
+{
+  "name": "TapNTrust Review Link Finder",
+  "short_name": "TapNTrust Finder",
+  "description": "Find an Australian Google Business and copy its direct Google review link.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f7fd",
+  "theme_color": "#081d4d",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

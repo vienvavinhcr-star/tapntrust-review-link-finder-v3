@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#081d4d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TapNTrust Finder" />
+  <meta name="description" content="TapNTrust field tool for finding a Google Business and its direct review link." />
+  <title>TapNTrust Review Link Finder</title>
+  <link rel="manifest" href="manifest.webmanifest?v=3.1.0" />
+  <link rel="icon" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="styles.css?v=3.1.0" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <img class="brand-logo" src="assets/tapntrust-logo.png" alt="TapNTrust" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-name">TapNTrust</div>
+          <div class="brand-subtitle">Review Link Finder</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="settingsButton" type="button" aria-label="Open settings" title="Settings">⚙︎</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="eyebrow">FIELD SALES TOOL</span>
+        <h1>Find a business.<br />Get its review link.</h1>
+        <p class="hero-copy">Search a Google Business listing, choose the correct location, then copy or open its direct review page.</p>
+      </section>
+
+      <section class="search-card" aria-labelledby="searchTitle">
+        <div class="section-heading">
+          <div>
+            <h2 id="searchTitle">Find a business</h2>
+            <p>Search is restricted to Australia. Turn on location to prioritise nearby businesses.</p>
+          </div>
+          <button class="location-btn" id="locationButton" type="button">
+            <span aria-hidden="true">⌖</span>
+            <span id="locationButtonLabel">Use my location</span>
+          </button>
+        </div>
+
+        <div id="apiStatus" class="status-box status-warning" hidden></div>
+
+        <div class="search-wrap">
+          <label class="sr-only" for="businessSearch">Business name</label>
+          <div class="search-input-row">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              id="businessSearch"
+              class="business-search"
+              type="search"
+              autocomplete="off"
+              autocapitalize="words"
+              enterkeyhint="search"
+              placeholder="Try: Minamoto Japanese Restaurant"
+            />
+            <button id="clearSearchButton" class="clear-search" type="button" aria-label="Clear search">×</button>
+          </div>
+
+          <div id="searchState" class="search-state" hidden></div>
+          <div id="suggestions" class="suggestions" role="listbox" aria-label="Business suggestions"></div>
+        </div>
+      </section>
+
+      <section id="selectedSection" class="result-card" hidden aria-live="polite">
+        <div class="result-topline">
+          <span class="success-pill">SELECTED BUSINESS</span>
+          <button class="text-btn" id="clearSelectionButton" type="button">Change</button>
+        </div>
+
+        <h2 id="businessName">—</h2>
+        <p id="businessAddress" class="business-address">—</p>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">PLACE ID</span>
+            <code id="placeId">—</code>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">DIRECT REVIEW LINK</span>
+            <div id="reviewLink" class="link-value">—</div>
+          </div>
+        </div>
+
+        <div id="reviewLinkUnavailable" class="status-box status-warning" hidden>
+          Google did not return a direct write-review link for this listing. Open Maps and verify the listing, or use the Place ID as a fallback.
+        </div>
+
+        <div class="primary-actions">
+          <button class="primary-btn" id="copyReviewButton" type="button">Copy review link</button>
+          <button class="secondary-btn" id="openReviewButton" type="button">Open review page</button>
+        </div>
+
+        <div class="secondary-actions">
+          <button class="mini-btn" id="copyPlaceIdButton" type="button">Copy Place ID</button>
+          <button class="mini-btn" id="openMapsButton" type="button">Open Maps</button>
+          <button class="mini-btn" id="shareButton" type="button">Share</button>
+        </div>
+
+        <p class="fine-print">Before programming a physical NFC card, open the review link once and confirm it points to the correct business.</p>
+      </section>
+
+      <section class="history-card" aria-labelledby="historyTitle">
+        <div class="section-heading compact">
+          <div>
+            <h2 id="historyTitle">Recent businesses</h2>
+            <p>Saved on this device only.</p>
+          </div>
+          <button class="text-btn danger-text" id="clearHistoryButton" type="button">Clear</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+        <div id="emptyHistory" class="empty-state">No recent businesses yet.</div>
+      </section>
+
+      <details class="diagnostics" id="diagnostics">
+        <summary>Diagnostics</summary>
+        <div class="diagnostic-grid">
+          <span>App version</span><strong>3.1.0</strong>
+          <span>Current site</span><code id="diagOrigin">—</code>
+          <span>API key saved</span><strong id="diagKey">No</strong>
+          <span>Maps JS loaded</span><strong id="diagMaps">No</strong>
+          <span>Places loaded</span><strong id="diagPlaces">No</strong>
+          <span>Last error</span><code id="diagError">None</code>
+        </div>
+      </details>
+    </main>
+
+    <footer>
+      <span>TapNTrust internal field tool</span>
+      <span class="dot">•</span>
+      <span id="connectionLabel">Search requires internet</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="settingsDialog" class="settings-dialog">
+    <form method="dialog" class="settings-panel" id="settingsForm">
+      <div class="dialog-header">
+        <div>
+          <span class="eyebrow">SETTINGS</span>
+          <h2>Google Maps API key</h2>
+        </div>
+        <button class="icon-btn close-btn" value="cancel" aria-label="Close settings">×</button>
+      </div>
+
+      <p class="settings-copy">Use a browser API key with <strong>Maps JavaScript API</strong> and <strong>Places API (New)</strong> enabled. Restrict it to the exact HTTPS domain where this app runs.</p>
+
+      <label for="apiKeyInput">Browser API key</label>
+      <div class="key-row">
+        <input id="apiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
+        <button class="mini-btn" id="toggleKeyButton" type="button">Show</button>
+      </div>
+      <p class="input-help">The key is stored only in this browser's local storage. Google Cloud HTTP referrer and API restrictions are still required.</p>
+
+      <div class="settings-actions">
+        <button class="danger-btn" id="deleteKeyButton" type="button">Delete saved key</button>
+        <button class="primary-btn" id="saveKeyButton" type="button">Save & reload</button>
+      </div>
+
+      <div class="install-box">
+        <strong>If you updated the GitHub files but still see an old version</strong>
+        <p>Use the reset button below once. It removes this app's old service-worker cache and reloads the newest files.</p>
+        <button class="secondary-btn full-width" id="resetCacheButton" type="button">Reset app cache</button>
+      </div>
+
+      <div class="install-box">
+        <strong>Install on iPhone</strong>
+        <p>Open this app in Safari → Share → <strong>Add to Home Screen</strong>.</p>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js?v=3.1.0" type="module"></script>
+</body>
+</html>
